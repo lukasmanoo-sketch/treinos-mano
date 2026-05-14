@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Treinos Mano</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e0e10;--surface:#18181c;--surface2:#202026;--border:#2e2e38;--accent:#b8ff57;--accent3:#ff7b54;--text:#f0f0ee;--muted:#7a7a8a;--run:#57c8ff;--gym:#b8ff57;--tennis:#ffcb57;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;min-height:100vh;}
+.hdr{padding:1.5rem 1.5rem 1rem;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:.75rem;}
+.hdr h1{font-size:1.8rem;font-weight:800;letter-spacing:-.03em;line-height:1;}
+.hdr h1 span{color:var(--accent);}
+.hdr p{font-size:.75rem;color:var(--muted);margin-top:3px;font-family:'DM Mono',monospace;}
+.week-sel{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.week-sel input[type=date]{background:var(--surface);border:1px solid var(--border);color:var(--text);padding:5px 10px;border-radius:6px;font-family:'DM Mono',monospace;font-size:.75rem;}
+.wlabel{font-family:'DM Mono',monospace;font-size:.7rem;color:var(--muted);}
+.nav{display:flex;padding:0 1.5rem;border-bottom:1px solid var(--border);overflow-x:auto;gap:0;}
+.tab{padding:.65rem 1rem;font-size:.75rem;font-weight:600;font-family:'DM Mono',monospace;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;background:none;border-top:none;border-left:none;border-right:none;transition:all .15s;}
+.tab:hover{color:var(--text);}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+.main{padding:1.25rem 1.5rem 4rem;max-width:860px;}
+.sec{display:none;} .sec.active{display:block;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px;}
+@media(max-width:560px){.g2,.g3{grid-template-columns:1fr;}}
+.scard{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:.85rem;}
+.slabel{font-size:.65rem;font-family:'DM Mono',monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px;}
+.sval{font-size:1.5rem;font-weight:800;letter-spacing:-.03em;}
+.ssub{font-size:.7rem;color:var(--muted);font-family:'DM Mono',monospace;margin-top:2px;}
+.sval.run{color:var(--run);} .sval.gym{color:var(--gym);} .sval.tennis{color:var(--tennis);}
+.prog-wrap{margin:1.25rem 0 .75rem;}
+.prog-lbl{display:flex;justify-content:space-between;font-size:.7rem;font-family:'DM Mono',monospace;color:var(--muted);margin-bottom:5px;}
+.prog-track{background:var(--surface2);border-radius:4px;height:7px;}
+.prog-fill{height:7px;border-radius:4px;background:var(--run);transition:width .6s ease;}
+.obj-box{background:var(--surface);border:1px solid var(--accent);border-radius:10px;padding:1.1rem;margin-bottom:14px;}
+.obj-title{font-size:.65rem;font-family:'DM Mono',monospace;color:var(--accent);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;}
+.obj-main{font-size:1.2rem;font-weight:800;letter-spacing:-.02em;}
+.obj-sub{font-size:.7rem;color:var(--muted);font-family:'DM Mono',monospace;margin-top:3px;}
+.insight{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--run);border-radius:0 10px 10px 0;padding:.85rem 1.1rem;margin-top:1.25rem;}
+.insight-t{font-size:.75rem;font-weight:700;margin-bottom:3px;}
+.insight-b{font-size:.73rem;color:var(--muted);line-height:1.5;}
+.tcard{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1.1rem;margin-bottom:10px;}
+.thead{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.85rem;flex-wrap:wrap;gap:8px;}
+.ttitle{font-size:.9rem;font-weight:700;}
+.tmeta{font-size:.65rem;font-family:'DM Mono',monospace;color:var(--muted);margin-top:2px;}
+.badge-run{font-size:.65rem;font-family:'DM Mono',monospace;padding:2px 9px;border-radius:20px;background:#0c3d5e;color:var(--run);}
+.badge-gym{font-size:.65rem;font-family:'DM Mono',monospace;padding:2px 9px;border-radius:20px;background:#2a3d10;color:var(--gym);}
+.rblock{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:7px;margin-bottom:10px;}
+.rmet{background:var(--surface2);border-radius:7px;padding:.65rem;}
+.rmet-lbl{font-size:.6rem;font-family:'DM Mono',monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px;}
+.rmet-val{font-size:1rem;font-weight:700;color:var(--run);}
+.rsum{display:flex;align-items:stretch;background:var(--surface2);border-radius:8px;margin:8px 0;overflow:hidden;}
+.rsum-item{display:flex;align-items:center;gap:8px;padding:9px 14px;flex:1;}
+.rsum-icon{font-size:.95rem;}
+.rsum-val{font-size:.95rem;font-weight:700;color:var(--run);}
+.rsum-lbl{font-size:.6rem;font-family:'DM Mono',monospace;color:var(--muted);}
+.rsum-sep{width:1px;background:var(--border);flex-shrink:0;}
+.nota{background:var(--surface2);border-radius:7px;padding:.85rem;font-size:.73rem;color:var(--muted);line-height:1.6;margin-top:8px;}
+.nota strong{color:var(--text);}
+.iv-legend{display:flex;gap:10px;font-size:.65rem;font-family:'DM Mono',monospace;color:var(--muted);margin-bottom:5px;flex-wrap:wrap;}
+.ldot{width:7px;height:7px;border-radius:2px;display:inline-block;margin-right:3px;}
+.iv{display:flex;gap:3px;align-items:flex-end;flex-wrap:wrap;margin:8px 0;}
+.iv-bar{border-radius:3px 3px 0 0;display:flex;align-items:center;justify-content:center;font-size:.55rem;font-family:'DM Mono',monospace;font-weight:500;}
+.iv-tiro{background:var(--run);color:#003a4f;height:46px;width:30px;}
+.iv-rec{background:var(--surface2);color:var(--muted);height:23px;width:18px;border:1px solid var(--border);}
+.iv-warm{background:var(--surface2);color:var(--muted);height:15px;width:38px;border:1px solid var(--border);font-size:.5rem;}
+.loc-tog{display:flex;background:var(--surface2);border:1px solid var(--border);border-radius:6px;overflow:hidden;}
+.loc-btn{padding:4px 11px;font-size:.65rem;font-family:'DM Mono',monospace;font-weight:500;color:var(--muted);background:none;border:none;cursor:pointer;transition:all .12s;white-space:nowrap;}
+.loc-btn:hover{color:var(--text);}
+.loc-btn.active{background:var(--run);color:#003a4f;font-weight:700;}
+.subnav{display:flex;gap:6px;margin-bottom:.85rem;}
+.stab{padding:5px 14px;font-size:.7rem;font-family:'DM Mono',monospace;font-weight:600;border-radius:20px;border:1px solid var(--border);background:none;color:var(--muted);cursor:pointer;transition:all .12s;}
+.stab:hover{color:var(--text);border-color:var(--run);}
+.stab.active{background:var(--run);color:#003a4f;border-color:var(--run);font-weight:700;}
+.warm-list{display:flex;flex-direction:column;}
+.warm-item{display:flex;align-items:flex-start;gap:9px;padding:9px 0;border-bottom:1px solid var(--border);}
+.warm-item:last-child{border-bottom:none;}
+.warm-num{min-width:20px;height:20px;background:#0c3d5e;color:var(--run);border-radius:50%;font-size:.6rem;font-family:'DM Mono',monospace;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;}
+.warm-body{flex:1;}
+.warm-name{font-size:.82rem;font-weight:600;}
+.warm-detail{font-size:.68rem;color:var(--muted);margin-top:1px;line-height:1.4;}
+.warm-time{font-size:.65rem;font-family:'DM Mono',monospace;color:var(--run);white-space:nowrap;padding-top:2px;}
+.gym-sel{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:.85rem;}
+.gsel-btn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 4px;background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--muted);font-size:.78rem;font-weight:700;font-family:'Syne',sans-serif;cursor:pointer;transition:all .12s;}
+.gsel-btn:hover{border-color:var(--gym);color:var(--text);}
+.gsel-btn.active{background:#2a3d10;border-color:var(--gym);color:var(--gym);}
+.gday{font-size:.58rem;font-family:'DM Mono',monospace;font-weight:400;color:var(--muted);}
+.gsel-btn.active .gday{color:#6aad2a;}
+.gym-meta{font-size:.68rem;font-family:'DM Mono',monospace;color:var(--muted);margin-bottom:9px;}
+.excard{background:var(--surface);border:1px solid var(--border);border-radius:9px;margin-bottom:7px;overflow:hidden;}
+.exhdr{display:flex;align-items:center;gap:8px;padding:9px 12px;cursor:pointer;user-select:none;transition:background .1s;}
+.exhdr:hover{background:var(--surface2);}
+.extitle{flex:1;}
+.exname{font-size:.82rem;font-weight:600;}
+.exprescr{font-size:.63rem;font-family:'DM Mono',monospace;color:var(--gym);margin-top:1px;}
+.exlast{font-size:.62rem;font-family:'DM Mono',monospace;color:var(--muted);background:var(--surface2);padding:1px 7px;border-radius:10px;white-space:nowrap;flex-shrink:0;}
+.exchev{font-size:.65rem;color:var(--muted);transition:transform .2s;flex-shrink:0;}
+.excard.open .exchev{transform:rotate(180deg);}
+.exbody{display:none;padding:0 12px 11px;border-top:1px solid var(--border);}
+.excard.open .exbody{display:block;}
+.sgrid{display:grid;grid-template-columns:22px 1fr 1fr 70px;gap:5px;align-items:center;margin-top:9px;}
+.sghdr{font-size:.58rem;font-family:'DM Mono',monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;}
+.snum{font-size:.65rem;font-family:'DM Mono',monospace;color:var(--muted);text-align:center;}
+.sgrid input{width:100%;padding:5px 6px;font-size:.78rem;background:var(--surface2);border:1px solid var(--border);border-radius:5px;color:var(--text);font-family:'DM Mono',monospace;text-align:center;}
+.sgrid input:focus{border-color:var(--gym);outline:none;}
+.scheck{width:100%;padding:5px 2px;font-size:.65rem;background:none;border:1px solid var(--border);border-radius:5px;color:var(--muted);cursor:pointer;font-family:'DM Mono',monospace;transition:all .1s;}
+.scheck.done{background:#2a3d10;color:var(--gym);border-color:var(--gym);}
+.exnote{font-size:.68rem;color:var(--muted);margin-top:7px;padding-top:7px;border-top:1px solid var(--border);line-height:1.5;}
+.gss{font-size:.68rem;font-family:'DM Mono',monospace;color:var(--muted);margin-top:5px;min-height:15px;}
+.gss.saved{color:var(--gym);}
+.cilabel{font-size:.68rem;font-family:'DM Mono',monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:7px;}
+.dayrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);flex-wrap:wrap;}
+.dayrow:last-child{border-bottom:none;}
+.dayname{font-size:.78rem;font-weight:600;min-width:80px;}
+.daytype{font-size:.65rem;font-family:'DM Mono',monospace;color:var(--muted);min-width:130px;}
+.dtog{display:flex;gap:5px;flex-wrap:wrap;}
+.tbtn{padding:4px 9px;border-radius:5px;border:1px solid var(--border);background:none;color:var(--muted);font-size:.65rem;font-family:'DM Mono',monospace;cursor:pointer;transition:all .12s;}
+.tbtn.yes{background:#2a3d10;color:var(--gym);border-color:var(--gym);}
+.tbtn.no{background:#3d1010;color:#ff5757;border-color:#ff5757;}
+.tbtn.par{background:#3d3010;color:var(--tennis);border-color:var(--tennis);}
+.iinput{display:flex;gap:7px;align-items:center;flex-wrap:wrap;}
+.igrp{display:flex;flex-direction:column;gap:3px;}
+.iglbl{font-size:.6rem;font-family:'DM Mono',monospace;color:var(--muted);}
+input[type=number],input[type=text],textarea{background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:6px;font-family:'DM Mono',monospace;font-size:.78rem;padding:5px 9px;outline:none;transition:border-color .15s;}
+input[type=number]:focus,input[type=text]:focus,textarea:focus{border-color:var(--accent);}
+textarea{resize:vertical;width:100%;min-height:65px;}
+.btn{background:var(--accent);color:#0e0e10;border:none;padding:9px 22px;border-radius:7px;font-family:'Syne',sans-serif;font-size:.82rem;font-weight:700;cursor:pointer;transition:opacity .15s;}
+.btn:hover{opacity:.85;}
+.btn-sec{background:var(--surface2);color:var(--text);border:1px solid var(--border);}
+#save-status{font-size:.7rem;font-family:'DM Mono',monospace;color:var(--muted);margin-top:7px;min-height:16px;}
+#save-status.ok{color:var(--gym);}
+.hrow{display:grid;grid-template-columns:88px 1fr 80px 60px 75px;gap:8px;padding:9px 0;border-bottom:1px solid var(--border);align-items:center;font-size:.78rem;}
+.hrow:last-child{border-bottom:none;}
+.hrow.hdr{font-family:'DM Mono',monospace;font-size:.6rem;color:var(--muted);text-transform:uppercase;padding-bottom:5px;}
+.tup{color:var(--gym);} .tdown{color:#ff5757;} .tflat{color:var(--muted);}
+.divider{border:none;border-top:1px solid var(--border);margin:1.25rem 0;}
+.ib{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:0 10px 10px 0;padding:.85rem 1.1rem;}
+.ib-t{font-size:.78rem;font-weight:700;margin-bottom:3px;}
+.ib-b{font-size:.73rem;color:var(--muted);line-height:1.5;}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div>
+    <h1>TREINOS <span>MANO</span></h1>
+    <p>check-in semanal + progresso</p>
+  </div>
+  <div class="week-sel">
+    <span class="wlabel">semana de</span>
+    <input type="date" id="week-start">
+    <span class="wlabel" id="week-end-lbl"></span>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="tab active" onclick="showTab('visao',this)">Visão Geral</button>
+  <button class="tab" onclick="showTab('corrida',this)">Corrida</button>
+  <button class="tab" onclick="showTab('musculacao',this)">Musculação</button>
+  <button class="tab" onclick="showTab('checkin',this)">Check-in</button>
+  <button class="tab" onclick="showTab('historico',this)">Histórico</button>
+</div>
+
+<div class="main">
+
+<!-- VISÃO GERAL ================================================ -->
+<div id="sec-visao" class="sec active">
+  <div class="obj-box">
+    <div class="obj-title">🎯 Meta principal — agosto 2026</div>
+    <div class="obj-main">10 km em 55:00 min</div>
+    <div class="obj-sub">pace alvo: 5:30 min/km &nbsp;·&nbsp; VO2 Max atual: 43 &nbsp;·&nbsp; semanas restantes: <span id="weeks-left">—</span></div>
+  </div>
+  <div class="prog-wrap">
+    <div class="prog-lbl"><span>progresso de pace (7:00 → 5:30 min/km)</span><span id="pace-pct">—</span></div>
+    <div class="prog-track"><div class="prog-fill" id="pace-bar" style="width:0%"></div></div>
+    <div style="display:flex;justify-content:space-between;font-size:.6rem;color:var(--muted);font-family:'DM Mono',monospace;margin-top:3px;"><span>início 7:00</span><span>hoje</span><span>meta 5:30</span></div>
+  </div>
+  <div class="g3" style="margin-top:1.25rem;">
+    <div class="scard"><div class="slabel">Corridas esta semana</div><div class="sval run" id="stat-runs">—</div><div class="ssub">meta: 3–4x</div></div>
+    <div class="scard"><div class="slabel">Musculação esta semana</div><div class="sval gym" id="stat-gym">—</div><div class="ssub">meta: 3–4x</div></div>
+    <div class="scard"><div class="slabel">Tênis esta semana</div><div class="sval tennis" id="stat-tennis">—</div><div class="ssub">opcional</div></div>
+  </div>
+  <div class="g2">
+    <div class="scard"><div class="slabel">Pace 10km (sábado)</div><div class="sval run" id="stat-pace">—</div><div class="ssub" id="stat-pace-prev">anterior: —</div></div>
+    <div class="scard"><div class="slabel">Tiros completados (5ª)</div><div class="sval gym" id="stat-tiros">—</div><div class="ssub">meta: 6 × 800m</div></div>
+  </div>
+  <div class="insight"><div class="insight-t">Análise da semana</div><div class="insight-b" id="insight-text">Preencha o check-in desta semana para gerar a análise automática.</div></div>
+</div>
+
+<!-- CORRIDA ==================================================== -->
+<div id="sec-corrida" class="sec">
+  <div class="subnav">
+    <button class="stab active" onclick="showRunTab('treinos',this)">Treinos</button>
+    <button class="stab" onclick="showRunTab('aquecimento',this)">Aquecimento</button>
+  </div>
+
+  <div id="runtab-treinos">
+    <!-- TERÇA -->
+    <div class="tcard" style="border-color:#0c3d5e;">
+      <div class="thead">
+        <div><div class="ttitle">Terça — Base aeróbica</div><div class="tmeta">zona 2–3 · sem pressão de ritmo · após musculação ou horário separado</div></div>
+        <div style="display:flex;align-items:center;gap:7px;">
+          <div class="loc-tog" id="loc-qua">
+            <button class="loc-btn active" onclick="setLocal('qua','rua',this)">🏃 Rua</button>
+            <button class="loc-btn" onclick="setLocal('qua','esteira',this)">🏃 Esteira</button>
+          </div>
+          <span class="badge-run">CORRIDA</span>
+        </div>
+      </div>
+      <div class="rblock">
+        <div class="rmet"><div class="rmet-lbl">Distância</div><div class="rmet-val">6–7 km</div></div>
+        <div class="rmet"><div class="rmet-lbl" id="qua-rl">Pace alvo</div><div class="rmet-val" id="qua-rv">6:40–7:00 /km</div></div>
+        <div class="rmet"><div class="rmet-lbl">FC alvo</div><div class="rmet-val">130–150 bpm</div></div>
+        <div class="rmet"><div class="rmet-lbl">Tipo</div><div class="rmet-val" style="font-size:.82rem;">Contínuo</div></div>
+      </div>
+      <div class="rsum">
+        <div class="rsum-item"><span class="rsum-icon">📍</span><div><div class="rsum-val" id="qua-dist">6,5 km</div><div class="rsum-lbl">distância média</div></div></div>
+        <div class="rsum-sep"></div>
+        <div class="rsum-item"><span class="rsum-icon">⏱</span><div><div class="rsum-val" id="qua-time">~43–49 min</div><div class="rsum-lbl">tempo estimado</div></div></div>
+      </div>
+      <div class="nota">Deliberadamente fácil. Se for no mesmo dia da musculação, prefira 2–3h de intervalo. Resistir à tentação de acelerar aqui é parte do plano.</div>
+    </div>
+
+    <!-- QUINTA -->
+    <div class="tcard" style="border-color:#0c3d5e;">
+      <div class="thead">
+        <div><div class="ttitle">Quinta — Intervalados</div><div class="tmeta">treino de qualidade · pace-alvo da meta</div></div>
+        <div style="display:flex;align-items:center;gap:7px;">
+          <div class="loc-tog" id="loc-qui">
+            <button class="loc-btn active" onclick="setLocal('qui','rua',this)">🏃 Rua</button>
+            <button class="loc-btn" onclick="setLocal('qui','esteira',this)">🏃 Esteira</button>
+          </div>
+          <span class="badge-run">CORRIDA</span>
+        </div>
+      </div>
+      <div class="iv-legend">
+        <span><span class="ldot" style="background:var(--run)"></span>tiro 800m</span>
+        <span><span class="ldot" style="background:var(--surface2);border:1px solid var(--border)"></span>rec 400m</span>
+        <span><span class="ldot" style="background:var(--surface2);border:1px solid var(--border)"></span>aquec/desaq</span>
+      </div>
+      <div class="iv">
+        <div class="iv-bar iv-warm">10'</div>
+        <div class="iv-bar iv-tiro">800</div><div class="iv-bar iv-rec">rec</div>
+        <div class="iv-bar iv-tiro">800</div><div class="iv-bar iv-rec">rec</div>
+        <div class="iv-bar iv-tiro">800</div><div class="iv-bar iv-rec">rec</div>
+        <div class="iv-bar iv-tiro">800</div><div class="iv-bar iv-rec">rec</div>
+        <div class="iv-bar iv-tiro">800</div><div class="iv-bar iv-rec">rec</div>
+        <div class="iv-bar iv-tiro">800</div>
+        <div class="iv-bar iv-warm">8'</div>
+      </div>
+      <div class="rblock">
+        <div class="rmet"><div class="rmet-lbl">Tiros</div><div class="rmet-val">6 × 800m</div></div>
+        <div class="rmet"><div class="rmet-lbl" id="qui-tl">Pace tiro</div><div class="rmet-val" id="qui-tv">5:20–5:30 /km</div></div>
+        <div class="rmet"><div class="rmet-lbl" id="qui-rl">Recuperação</div><div class="rmet-val" id="qui-rv">trote 7:30 /km</div></div>
+      </div>
+      <div class="rsum">
+        <div class="rsum-item"><span class="rsum-icon">📍</span><div><div class="rsum-val" id="qui-dist">~10 km</div><div class="rsum-lbl">total c/ aquec/desaq</div></div></div>
+        <div class="rsum-sep"></div>
+        <div class="rsum-item"><span class="rsum-icon">⏱</span><div><div class="rsum-val" id="qui-time">~60–70 min</div><div class="rsum-lbl">tempo estimado</div></div></div>
+      </div>
+      <div class="nota"><strong>Progressão:</strong> Comece com 4 tiros se preferir. Critério para +1 tiro: manteve o ritmo nos últimos 2 tiros? Adiciona um na semana seguinte.</div>
+    </div>
+
+    <!-- SÁBADO -->
+    <div class="tcard" style="border-color:#0c3d5e;">
+      <div class="thead">
+        <div><div class="ttitle">Sábado — 10 km contínuos</div><div class="tmeta">treino-termômetro da semana</div></div>
+        <div style="display:flex;align-items:center;gap:7px;">
+          <div class="loc-tog" id="loc-sab">
+            <button class="loc-btn active" onclick="setLocal('sab','rua',this)">🏃 Rua</button>
+            <button class="loc-btn" onclick="setLocal('sab','esteira',this)">🏃 Esteira</button>
+          </div>
+          <span class="badge-run">CORRIDA</span>
+        </div>
+      </div>
+      <div class="rblock">
+        <div class="rmet"><div class="rmet-lbl">Distância</div><div class="rmet-val">10 km</div></div>
+        <div class="rmet"><div class="rmet-lbl" id="sab-rl">Pace — semana 1</div><div class="rmet-val" id="sab-rv">6:30–6:50 /km</div></div>
+        <div class="rmet"><div class="rmet-lbl">Meta agosto</div><div class="rmet-val">5:30 /km</div></div>
+        <div class="rmet"><div class="rmet-lbl">Progressão</div><div class="rmet-val">~10s/mês</div></div>
+      </div>
+      <div class="rsum">
+        <div class="rsum-item"><span class="rsum-icon">📍</span><div><div class="rsum-val" id="sab-dist">10 km</div><div class="rsum-lbl">distância fixa</div></div></div>
+        <div class="rsum-sep"></div>
+        <div class="rsum-item"><span class="rsum-icon">⏱</span><div><div class="rsum-val" id="sab-time">~60–65 min</div><div class="rsum-lbl">tempo estimado</div></div></div>
+      </div>
+      <div class="nota"><strong>"Sem quebrar" é prioridade sobre o ritmo.</strong> Se precisar reduzir para não parar, reduz. Completar os 10km toda semana é o que treina o corpo para agosto.</div>
+    </div>
+  </div><!-- fim runtab-treinos -->
+
+  <!-- AQUECIMENTO -->
+  <div id="runtab-aquecimento" style="display:none;">
+    <div class="tcard" style="border-color:#0c3d5e;">
+      <div class="thead"><div><div class="ttitle">Terça — Aquecimento base aeróbica</div><div class="tmeta">5–7 min · ativar sem cansar</div></div></div>
+      <div class="warm-list">
+        <div class="warm-item"><span class="warm-num">1</span><div class="warm-body"><div class="warm-name">Caminhada acelerada</div><div class="warm-detail">Eleva temperatura corporal antes de correr</div></div><span class="warm-time">2–3 min</span></div>
+        <div class="warm-item"><span class="warm-num">2</span><div class="warm-body"><div class="warm-name">Elevação de joelhos no lugar</div><div class="warm-detail">Ativa quadríceps e quadril flexor</div></div><span class="warm-time">20 reps</span></div>
+        <div class="warm-item"><span class="warm-num">3</span><div class="warm-body"><div class="warm-name">Chute no glúteo (calcanhar para trás)</div><div class="warm-detail">Ativa isquiotibiais e panturrilha</div></div><span class="warm-time">20 reps</span></div>
+        <div class="warm-item"><span class="warm-num">4</span><div class="warm-body"><div class="warm-name">Rotação de quadril</div><div class="warm-detail">Mobilidade antes do trote longo</div></div><span class="warm-time">10 × lado</span></div>
+        <div class="warm-item"><span class="warm-num">5</span><div class="warm-body"><div class="warm-name">Trote leve (primeiros 800m)</div><div class="warm-detail">30–40 seg/km mais devagar que o pace alvo, acelere gradualmente</div></div><span class="warm-time">800m</span></div>
+      </div>
+      <div class="nota" style="margin-top:9px;">Não alongue estático antes de correr — guarda para depois do treino.</div>
+    </div>
+    <div class="tcard" style="border-color:#0c3d5e;">
+      <div class="thead"><div><div class="ttitle">Quinta — Aquecimento intervalados</div><div class="tmeta">10 min obrigatórios · chegar quente nos tiros</div></div></div>
+      <div class="warm-list">
+        <div class="warm-item"><span class="warm-num">1</span><div class="warm-body"><div class="warm-name">Trote leve</div><div class="warm-detail">5 min em 7:30–8:00/km (ou 7–8 km/h na esteira)</div></div><span class="warm-time">5 min</span></div>
+        <div class="warm-item"><span class="warm-num">2</span><div class="warm-body"><div class="warm-name">Skipping (elevação de joelhos)</div><div class="warm-detail">2 × 15m — ativa quadril flexor, essencial para os tiros</div></div><span class="warm-time">2 × 15m</span></div>
+        <div class="warm-item"><span class="warm-num">3</span><div class="warm-body"><div class="warm-name">Butt kick (chute no glúteo)</div><div class="warm-detail">2 × 15m — ativa isquio e melhora amplitude da passada</div></div><span class="warm-time">2 × 15m</span></div>
+        <div class="warm-item"><span class="warm-num">4</span><div class="warm-body"><div class="warm-name">2 acelerações progressivas (strides)</div><div class="warm-detail">100m cada — comece leve, chegue a 90% do pace do tiro. Recupera 1 min entre elas.</div></div><span class="warm-time">2 × 100m</span></div>
+        <div class="warm-item"><span class="warm-num">5</span><div class="warm-body"><div class="warm-name">Pausa antes do 1º tiro</div><div class="warm-detail">Respira, ajusta o ritmo cardíaco. Não saia direto da aceleração para o tiro.</div></div><span class="warm-time">1–2 min</span></div>
+      </div>
+      <div class="nota" style="margin-top:9px;">Este é o aquecimento mais importante — tiros sem aquecimento aumentam risco de lesão e prejudicam os primeiros 2 tiros.</div>
+    </div>
+    <div class="tcard" style="border-color:#0c3d5e;">
+      <div class="thead"><div><div class="ttitle">Sábado — Aquecimento 10km</div><div class="tmeta">5 min · não gastar energia antes dos 10km</div></div></div>
+      <div class="warm-list">
+        <div class="warm-item"><span class="warm-num">1</span><div class="warm-body"><div class="warm-name">Caminhada rápida ou trote muito leve</div><div class="warm-detail">Ativa circulação sem pré-fadigar as pernas</div></div><span class="warm-time">3 min</span></div>
+        <div class="warm-item"><span class="warm-num">2</span><div class="warm-body"><div class="warm-name">Elevação de joelhos + chute no glúteo</div><div class="warm-detail">Mobilidade rápida</div></div><span class="warm-time">15 reps cada</span></div>
+        <div class="warm-item"><span class="warm-num">3</span><div class="warm-body"><div class="warm-name">Primeiros 1–2 km abaixo do pace alvo</div><div class="warm-detail">Comece 20–30 seg mais devagar, acelere progressivamente até o km 2</div></div><span class="warm-time">1–2 km</span></div>
+      </div>
+      <div class="nota" style="margin-top:9px;">No sábado o aquecimento é simples — o próprio começo da corrida em ritmo leve já serve.</div>
+    </div>
+  </div><!-- fim runtab-aquecimento -->
+</div><!-- fim sec-corrida -->
+
+<!-- MUSCULAÇÃO ================================================= -->
+<div id="sec-musculacao" class="sec">
+  <div class="gym-sel">
+    <button class="gsel-btn active" onclick="showGym('pernas',this)">Pernas<span class="gday">Seg</span></button>
+    <button class="gsel-btn" onclick="showGym('peito',this)">Peito<span class="gday">Ter</span></button>
+    <button class="gsel-btn" onclick="showGym('costas',this)">Costas<span class="gday">Qua</span></button>
+    <button class="gsel-btn" onclick="showGym('ombro',this)">Ombro<span class="gday">Sex</span></button>
+  </div>
+  <div id="gym-pernas"><div class="gym-meta">Segunda · propulsão, estabilidade e corrida</div><div id="ex-pernas"></div><button class="btn" style="margin-top:12px;font-size:.78rem;padding:7px 16px;" onclick="saveGym('pernas')">Salvar treino</button><div class="gss" id="gss-pernas"></div></div>
+  <div id="gym-peito" style="display:none"><div class="gym-meta">Terça · peito primário · ombro e tríceps secundários · corrida à parte</div><div id="ex-peito"></div><button class="btn" style="margin-top:12px;font-size:.78rem;padding:7px 16px;" onclick="saveGym('peito')">Salvar treino</button><div class="gss" id="gss-peito"></div></div>
+  <div id="gym-costas" style="display:none"><div class="gym-meta">Quarta · costas + bíceps · postura de corrida</div><div id="ex-costas"></div><button class="btn" style="margin-top:12px;font-size:.78rem;padding:7px 16px;" onclick="saveGym('costas')">Salvar treino</button><div class="gss" id="gss-costas"></div></div>
+  <div id="gym-ombro" style="display:none"><div class="gym-meta">Sexta · ombro + peito / tríceps</div><div id="ex-ombro"></div><button class="btn" style="margin-top:12px;font-size:.78rem;padding:7px 16px;" onclick="saveGym('ombro')">Salvar treino</button><div class="gss" id="gss-ombro"></div></div>
+</div>
+
+<!-- CHECK-IN =================================================== -->
+<div id="sec-checkin" class="sec">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.85rem;flex-wrap:wrap;gap:6px;">
+    <div style="font-size:.9rem;font-weight:700;">Check-in da semana</div>
+    <span style="font-size:.7rem;font-family:'DM Mono',monospace;color:var(--muted);" id="ci-week-lbl">—</span>
+  </div>
+  <div class="tcard">
+    <div style="font-size:.82rem;font-weight:700;margin-bottom:.85rem;">Treinos realizados</div>
+    <div id="days-ci"></div>
+  </div>
+  <div class="tcard" style="margin-top:10px;">
+    <div style="font-size:.82rem;font-weight:700;margin-bottom:.85rem;">Métricas de corrida</div>
+    <div style="margin-bottom:13px;">
+      <div class="cilabel">Sábado — 10km (pace médio)</div>
+      <div class="iinput">
+        <div class="igrp"><div class="iglbl">min</div><input type="number" id="pm" min="4" max="9" placeholder="6" style="width:56px;"></div>
+        <span style="font-size:1.1rem;color:var(--muted);align-self:flex-end;padding-bottom:4px;">:</span>
+        <div class="igrp"><div class="iglbl">seg</div><input type="number" id="ps" min="0" max="59" placeholder="20" style="width:56px;"></div>
+        <div class="igrp" style="margin-left:6px;"><div class="iglbl">completou os 10km?</div>
+          <div class="dtog">
+            <button class="tbtn" onclick="tog(this,'completou')">✓ Sim</button>
+            <button class="tbtn" onclick="tog(this,'completou')">✗ Não</button>
+            <button class="tbtn" onclick="tog(this,'completou')">~ Parcial</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="margin-bottom:13px;">
+      <div class="cilabel">Quinta — intervalados</div>
+      <div class="iinput">
+        <div class="igrp"><div class="iglbl">tiros feitos</div><input type="number" id="tiros" min="0" max="10" placeholder="6" style="width:56px;"></div>
+        <div class="igrp" style="margin-left:6px;"><div class="iglbl">manteve o pace?</div>
+          <div class="dtog">
+            <button class="tbtn" onclick="tog(this,'paceok')">✓ Todos</button>
+            <button class="tbtn" onclick="tog(this,'paceok')">~ Maioria</button>
+            <button class="tbtn" onclick="tog(this,'paceok')">✗ Não</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="cilabel">Quarta — base aeróbica (pace médio)</div>
+      <div class="iinput">
+        <div class="igrp"><div class="iglbl">min</div><input type="number" id="bm" min="5" max="9" placeholder="6" style="width:56px;"></div>
+        <span style="font-size:1.1rem;color:var(--muted);align-self:flex-end;padding-bottom:4px;">:</span>
+        <div class="igrp"><div class="iglbl">seg</div><input type="number" id="bs" min="0" max="59" placeholder="40" style="width:56px;"></div>
+      </div>
+    </div>
+  </div>
+  <div class="tcard" style="margin-top:10px;">
+    <div style="font-size:.82rem;font-weight:700;margin-bottom:.85rem;">Sensações</div>
+    <div style="margin-bottom:11px;">
+      <div class="cilabel">Como você se sentiu no geral?</div>
+      <div class="dtog" id="sens-tog">
+        <button class="tbtn" onclick="togSingle(this,'sens-tog')">💪 Ótimo</button>
+        <button class="tbtn" onclick="togSingle(this,'sens-tog')">👍 Bem</button>
+        <button class="tbtn" onclick="togSingle(this,'sens-tog')">😐 Regular</button>
+        <button class="tbtn" onclick="togSingle(this,'sens-tog')">😓 Pesado</button>
+      </div>
+    </div>
+    <div class="cilabel">Observações (dores, ajustes, comentários)</div>
+    <textarea id="obs" placeholder="Ex: senti o joelho direito na quinta, sábado pareceu mais fácil..."></textarea>
+  </div>
+  <div style="display:flex;gap:9px;align-items:center;margin-top:.85rem;flex-wrap:wrap;">
+    <button class="btn" onclick="saveCheckin()">Salvar check-in</button>
+    <div id="save-status"></div>
+  </div>
+</div>
+
+<!-- HISTÓRICO ================================================== -->
+<div id="sec-historico" class="sec">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.85rem;flex-wrap:wrap;gap:6px;">
+    <div style="font-size:.9rem;font-weight:700;">Histórico de semanas</div>
+    <button class="btn btn-sec" style="font-size:.7rem;padding:5px 13px;" onclick="exportData()">Exportar JSON</button>
+  </div>
+  <div class="hrow hdr"><span>Semana</span><span>Pace 10km</span><span>Tiros</span><span>Dias</span><span>Tendência</span></div>
+  <div id="hist-rows"><div style="color:var(--muted);font-size:.75rem;font-family:'DM Mono',monospace;padding:.85rem 0;">Nenhum check-in salvo ainda.</div></div>
+  <hr class="divider">
+  <div class="ib"><div class="ib-t">Como usar este log</div><div class="ib-b">A cada semana: preencha o check-in com pace do sábado, tiros da quinta e sensação geral. Com base nessas informações o treinador ajusta o pace alvo, número de tiros e intensidade nas revisões semanais.</div></div>
+</div>
+
+</div><!-- fim main -->
+
+<script>
+// STATE
+var checkins=[], gymData={}, togState={}, setsDone={}, localState={qua:'rua',qui:'rua',sab:'rua'};
+try{checkins=JSON.parse(localStorage.getItem('tm-checkins')||'[]');}catch(e){}
+try{gymData=JSON.parse(localStorage.getItem('tm-gym')||'{}');}catch(e){}
+
+// UTILS
+function p2s(m,s){return parseInt(m||0)*60+parseInt(s||0);}
+function s2p(s){if(!s)return'—';return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+function kphPace(k){return Math.round(3600/k);}
+function getMonday(ds){var d=new Date(ds+'T12:00:00'),day=d.getDay(),diff=d.getDate()-day+(day===0?-6:1);return new Date(d.setDate(diff));}
+function fmtD(d){return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});}
+
+// INIT
+function init(){
+  var mon=getMonday(new Date().toISOString().split('T')[0]);
+  document.getElementById('week-start').value=mon.toISOString().split('T')[0];
+  document.getElementById('week-start').addEventListener('change',function(){updateWL();buildDaysCI();});
+  updateWL(); buildDaysCI(); calcWL(); updateDash(); renderHist(); updatePaceBar(); buildGymPanel('pernas');
+}
+
+function calcWL(){
+  var w=Math.max(0,Math.round((new Date('2026-08-01')-new Date())/(7*864e5)));
+  document.getElementById('weeks-left').textContent=w;
+}
+
+function updateWL(){
+  var v=document.getElementById('week-start').value; if(!v)return;
+  var mon=new Date(v+'T12:00:00'),sun=new Date(mon); sun.setDate(sun.getDate()+6);
+  document.getElementById('week-end-lbl').textContent=fmtD(mon)+' – '+fmtD(sun);
+  document.getElementById('ci-week-lbl').textContent='semana de '+fmtD(mon);
+}
+
+// TABS
+function showTab(name,btn){
+  document.querySelectorAll('.sec').forEach(function(s){s.classList.remove('active');});
+  document.querySelectorAll('.tab').forEach(function(b){b.classList.remove('active');});
+  document.getElementById('sec-'+name).classList.add('active');
+  btn.classList.add('active');
+}
+
+// CORRIDA SUB NAV
+function showRunTab(name,btn){
+  document.querySelectorAll('.stab').forEach(function(b){b.classList.remove('active');});
+  btn.classList.add('active');
+  document.getElementById('runtab-treinos').style.display=name==='treinos'?'block':'none';
+  document.getElementById('runtab-aquecimento').style.display=name==='aquecimento'?'block':'none';
+}
+
+// LOCAL TOGGLE
+var locMap={
+  qua:{rua:{l:'Pace alvo',v:'6:40–7:00 /km'},esteira:{l:'Velocidade',v:'8,6–9,0 km/h'}},
+  qui:{
+    tiro:{rua:{l:'Pace tiro',v:'5:20–5:30 /km'},esteira:{l:'Veloc. tiro',v:'10,9–11,3 km/h'}},
+    rec:{rua:{l:'Recuperação',v:'trote 7:30 /km'},esteira:{l:'Veloc. rec',v:'8,0 km/h'}}
+  },
+  sab:{rua:{l:'Pace — semana 1',v:'6:30–6:50 /km'},esteira:{l:'Velocidade',v:'8,8–9,2 km/h'}}
+};
+
+function setLocal(treino,local,btn){
+  localState[treino]=local;
+  document.getElementById('loc-'+treino).querySelectorAll('.loc-btn').forEach(function(b){b.classList.remove('active');});
+  btn.classList.add('active');
+  if(treino==='qua'){var d=locMap.qua[local];document.getElementById('qua-rl').textContent=d.l;document.getElementById('qua-rv').textContent=d.v;}
+  if(treino==='qui'){var t=locMap.qui.tiro[local],r=locMap.qui.rec[local];document.getElementById('qui-tl').textContent=t.l;document.getElementById('qui-tv').textContent=t.v;document.getElementById('qui-rl').textContent=r.l;document.getElementById('qui-rv').textContent=r.v;}
+  if(treino==='sab'){var d=locMap.sab[local];document.getElementById('sab-rl').textContent=d.l;document.getElementById('sab-rv').textContent=d.v;}
+  updateRunSum();
+}
+
+function updateRunSum(){
+  // TER 6–7km @ 6:40–7:00 (rua) | 8.6–9.0 km/h (esteira)
+  if(localState.qua==='rua'){document.getElementById('qua-dist').textContent='6,5 km';document.getElementById('qua-time').textContent='~'+Math.round(400*6/60)+'–'+Math.round(420*7/60)+' min';}
+  else{document.getElementById('qua-dist').textContent='6,5 km';document.getElementById('qua-time').textContent='~'+Math.round(kphPace(9.0)*6/60)+'–'+Math.round(kphPace(8.6)*7/60)+' min';}
+  // QUI ~10km
+  document.getElementById('qui-dist').textContent='~10 km';document.getElementById('qui-time').textContent='~60–70 min';
+  // SAB 10km @ 6:30–6:50 (rua) | 8.8–9.2 km/h (esteira)
+  if(localState.sab==='rua'){document.getElementById('sab-dist').textContent='10 km';document.getElementById('sab-time').textContent='~'+Math.round(390*10/60)+'–'+Math.round(410*10/60)+' min';}
+  else{document.getElementById('sab-dist').textContent='10 km';document.getElementById('sab-time').textContent='~'+Math.round(kphPace(9.2)*10/60)+'–'+Math.round(kphPace(8.8)*10/60)+' min';}
+}
+
+// MUSCULAÇÃO
+var GYMDEFS={
+  pernas:[
+    {id:'agach', name:'Agachamento livre / hack squat',p:'4 × 8–10',sets:4,note:'Quad + glúteo — principal'},
+    {id:'stiff', name:'Stiff',p:'3 × 10',sets:3,note:'Isquio + glúteo'},
+    {id:'avanco',name:'Avanço c/ halteres / búlgaro',p:'3 × 10 cada',sets:3,note:'Estabilidade unilateral'},
+    {id:'hipth', name:'Hip thrust',p:'3 × 12',sets:3,note:'Glúteo — propulsão da passada'},
+    {id:'pant',  name:'Elevação de panturrilha',p:'4 × 15–20',sets:4,note:'Absorção de impacto na corrida'},
+    {id:'abduc', name:'Abdução de quadril (máquina)',p:'3 × 15',sets:3,note:'🆕 Estabilidade do joelho'},
+    {id:'pranch',name:'Prancha frontal + lateral',p:'3 × 30–45s',sets:3,note:'🆕 Core — reduz oscilação na corrida',noW:true}
+  ],
+  peito:[
+    {id:'supbar',name:'Supino barra',p:'5 × progressivas',sets:5,note:'Principal — pirâmide ok'},
+    {id:'supinc',name:'Supino inclinado haltere',p:'3 × 8–10',sets:3,note:'Porção superior'},
+    {id:'voador',name:'Crucifixo no voador',p:'3 × 8–10',sets:3,note:'Isolamento — finalização'},
+    {id:'skull', name:'Tríceps testa (skull crusher)',p:'3 × 10',sets:3,note:'Tríceps direto — obrigatório'},
+    {id:'elvlat',name:'Elevação lateral',p:'3 × 12–10',sets:3,note:'Deltoide lateral'},
+    {id:'desenv',name:'Desenvolvimento de ombros',p:'2 × 8–10',sets:2,note:'Pode fazer antes da lateral'},
+    {id:'abdo_p',name:'Abdômen (fixo)',p:'2–3 séries',sets:3,note:'Faça aqui toda semana',noW:true}
+  ],
+  costas:[
+    {id:'puxada', name:'Puxada alta triângulo',p:'4 × progressivas',sets:4,note:'Principal — latíssimo'},
+    {id:'remcord',name:'Remada corda sentado',p:'3 × 12–10',sets:3,note:'Romboides + médio'},
+    {id:'remmaq', name:'Remada aberta máquina',p:'3 × 12–8',sets:3,note:'Variação de ângulo'},
+    {id:'abinv',  name:'Abertura invertida (posterior ombro)',p:'3 × 12–8',sets:3,note:'Diferencial — não pule'},
+    {id:'rinc',   name:'Rosca inclinada',p:'3 × 15–10',sets:3,note:'Alongamento profundo no bíceps'},
+    {id:'rscott', name:'Rosca scott ou polia',p:'3 × 12–10',sets:3,note:'Isolamento — finalização'}
+  ],
+  ombro:[
+    {id:'arnold', name:'Desenvolvimento Arnold',p:'3 × 15–10',sets:3,note:'Ombro completo'},
+    {id:'elvlt2', name:'Elevação lateral',p:'3 × 12–8',sets:3,note:'Deltoide lateral'},
+    {id:'elvfr',  name:'Elevação frontal',p:'3 × 12–10',sets:3,note:'Deltoide anterior'},
+    {id:'facepul',name:'Face pull na polia',p:'3 × 15',sets:3,note:'🆕 Posterior ombro + manguito'},
+    {id:'suphalt',name:'Supino haltere',p:'4 × progressivas',sets:4,note:'Estímulo de peito secundário'},
+    {id:'tricpl2',name:'Tríceps na polia',p:'3 × 10–8',sets:3,note:'Fecha volume de tríceps da semana'},
+    {id:'abdo_o', name:'Abdômen (fixo)',p:'2–3 séries',sets:3,note:'Quando encaixar',noW:true}
+  ]
+};
+
+function getLastLoad(id){
+  if(!gymData[id])return null;
+  var entries=Object.entries(gymData[id]).sort(function(a,b){return b[0].localeCompare(a[0]);});
+  return entries.length?entries[0][1]:null;
+}
+
+function buildGymPanel(pid){
+  var cont=document.getElementById('ex-'+pid);
+  if(!cont||cont.children.length>0)return;
+  GYMDEFS[pid].forEach(function(ex){
+    var last=getLastLoad(ex.id);
+    var lastTxt=last?'última: '+last.map(function(s){return s.kg||'—';}).join(' / '):'sem registro';
+    var card=document.createElement('div');
+    card.className='excard'; card.id='ec-'+ex.id;
+    var sg='<div class="sgrid"><div class="sghdr"></div><div class="sghdr">'+(ex.noW?'Tempo/obs':'Carga kg')+'</div><div class="sghdr">Reps</div><div class="sghdr" style="text-align:center">Feita</div>';
+    for(var i=1;i<=ex.sets;i++){
+      var lkg=(last&&last[i-1])?last[i-1].kg:'';
+      var lrp=(last&&last[i-1])?last[i-1].reps:'';
+      sg+='<div class="snum">'+i+'</div>'
+        +'<input type="'+(ex.noW?'text':'number')+'" id="'+ex.id+'-k-'+i+'" placeholder="'+(lkg||(ex.noW?'30s':'—'))+'">'
+        +'<input type="number" id="'+ex.id+'-r-'+i+'" placeholder="'+(lrp||'—')+'" min="0" max="99">'
+        +'<button class="scheck" id="'+ex.id+'-d-'+i+'" onclick="toggleSD(\''+ex.id+'\','+i+')">✓</button>';
+    }
+    sg+='</div>';
+    card.innerHTML='<div class="exhdr" onclick="toggleEC(\''+ex.id+'\')">'
+      +'<div class="extitle"><div class="exname">'+ex.name+'</div><div class="exprescr">'+ex.p+'</div></div>'
+      +'<span class="exlast">'+lastTxt+'</span>'
+      +'<span class="exchev">▼</span>'
+      +'</div>'
+      +'<div class="exbody">'+sg+'<div class="exnote">'+ex.note+'</div></div>';
+    cont.appendChild(card);
+  });
+}
+
+function toggleEC(id){document.getElementById('ec-'+id).classList.toggle('open');}
+
+function toggleSD(exId,i){
+  var k=exId+'-'+i; setsDone[k]=!setsDone[k];
+  var btn=document.getElementById(exId+'-d-'+i);
+  setsDone[k]?btn.classList.add('done'):btn.classList.remove('done');
+}
+
+function showGym(name,btn){
+  document.querySelectorAll('[id^=gym-]').forEach(function(p){p.style.display='none';});
+  document.querySelectorAll('.gsel-btn').forEach(function(b){b.classList.remove('active');});
+  document.getElementById('gym-'+name).style.display='block';
+  btn.classList.add('active');
+  buildGymPanel(name);
+}
+
+function saveGym(pid){
+  var today=new Date().toISOString().split('T')[0];
+  GYMDEFS[pid].forEach(function(ex){
+    var sets=[];
+    for(var i=1;i<=ex.sets;i++){
+      var ke=document.getElementById(ex.id+'-k-'+i),re=document.getElementById(ex.id+'-r-'+i);
+      sets.push({kg:ke?ke.value:'',reps:re?re.value:''});
+    }
+    if(!gymData[ex.id])gymData[ex.id]={};
+    gymData[ex.id][today]=sets;
+  });
+  try{localStorage.setItem('tm-gym',JSON.stringify(gymData));}catch(e){}
+  var el=document.getElementById('gss-'+pid);
+  el.textContent='Treino salvo ✓ — '+today; el.className='gss saved';
+  setTimeout(function(){el.textContent='';el.className='gss';},3000);
+}
+
+// CHECK-IN DAYS
+var DIAS=[
+  {name:'Segunda',tipo:'Musculação — Pernas',key:'seg'},
+  {name:'Terça',tipo:'Musculação — Peito + Corrida base',key:'ter'},
+  {name:'Quarta',tipo:'Musculação — Costas/Bíceps',key:'qua'},
+  {name:'Quinta',tipo:'Corrida — Intervalados',key:'qui'},
+  {name:'Sexta',tipo:'Musculação — Ombro',key:'sex'},
+  {name:'Sábado',tipo:'Corrida — 10km contínuos',key:'sab'},
+  {name:'Domingo',tipo:'Tênis (opcional)',key:'dom'}
+];
+
+function buildDaysCI(){
+  var c=document.getElementById('days-ci'); c.innerHTML='';
+  DIAS.forEach(function(d){
+    var row=document.createElement('div'); row.className='dayrow';
+    row.innerHTML='<span class="dayname">'+d.name+'</span><span class="daytype">'+d.tipo+'</span>'
+      +'<div class="dtog">'
+      +'<button class="tbtn" data-key="'+d.key+'" data-val="yes" onclick="togDay(this)">✓ Feito</button>'
+      +'<button class="tbtn" data-key="'+d.key+'" data-val="par" onclick="togDay(this)">~ Parcial</button>'
+      +'<button class="tbtn" data-key="'+d.key+'" data-val="no" onclick="togDay(this)">✗ Não fiz</button>'
+      +'</div>';
+    c.appendChild(row);
+  });
+}
+
+function togDay(btn){
+  var k=btn.dataset.key,v=btn.dataset.val;
+  btn.closest('.dtog').querySelectorAll('.tbtn').forEach(function(b){b.className='tbtn';});
+  btn.classList.add(v==='yes'?'yes':v==='no'?'no':'par');
+  togState[k]=v;
+}
+
+function tog(btn,group){
+  btn.closest('.dtog').querySelectorAll('.tbtn').forEach(function(b){b.className='tbtn';});
+  var v=btn.textContent.indexOf('✓')>=0||btn.textContent.indexOf('Todos')>=0?'yes':btn.textContent.indexOf('✗')>=0||btn.textContent.indexOf('Não')>=0?'no':'par';
+  btn.classList.add(v==='yes'?'yes':v==='no'?'no':'par');
+  togState[group]=v;
+}
+
+function togSingle(btn,gid){
+  document.getElementById(gid).querySelectorAll('.tbtn').forEach(function(b){b.className='tbtn';});
+  btn.classList.add('yes');
+  togState[gid]=btn.textContent.trim();
+}
+
+// SAVE CHECK-IN
+function saveCheckin(){
+  var ws=document.getElementById('week-start').value;
+  if(!ws){showSt('Selecione a semana primeiro.',false);return;}
+  var pm=document.getElementById('pm').value,ps=document.getElementById('ps').value;
+  var bm=document.getElementById('bm').value,bs=document.getElementById('bs').value;
+  var paceSec=(pm||ps)?p2s(pm,ps):null;
+  var baseSec=(bm||bs)?p2s(bm,bs):null;
+  var tiros=document.getElementById('tiros').value;
+  var obs=document.getElementById('obs').value;
+  var days={}; DIAS.forEach(function(d){days[d.key]=togState[d.key]||null;});
+  var rec={weekStart:ws,paceSec:paceSec,baseSec:baseSec,tiros:tiros?parseInt(tiros):null,paceOk:togState['paceok']||null,completou:togState['completou']||null,sensacao:togState['sens-tog']||null,days:days,obs:obs,savedAt:new Date().toISOString()};
+  var idx=checkins.findIndex(function(c){return c.weekStart===ws;});
+  if(idx>=0)checkins[idx]=rec;else checkins.push(rec);
+  checkins.sort(function(a,b){return b.weekStart.localeCompare(a.weekStart);});
+  try{localStorage.setItem('tm-checkins',JSON.stringify(checkins));}catch(e){}
+  showSt('Check-in salvo ✓',true);
+  updateDash(); renderHist(); updatePaceBar();
+}
+
+function showSt(msg,ok){
+  var el=document.getElementById('save-status');
+  el.textContent=msg; el.className=ok?'ok':'';
+  setTimeout(function(){el.textContent='';},3000);
+}
+
+// DASHBOARD
+function updateDash(){
+  if(!checkins.length)return;
+  var last=checkins[0],days=last.days||{};
+  var runs=0,gym=0,tennis=0;
+  if(days.ter&&days.ter!=='no')runs++;
+  if(days.qui&&days.qui!=='no')runs++;
+  if(days.sab&&days.sab!=='no')runs++;
+  if(days.seg&&days.seg!=='no')gym++;
+  if(days.ter&&days.ter!=='no')gym++;
+  if(days.qua&&days.qua!=='no')gym++;
+  if(days.sex&&days.sex!=='no')gym++;
+  if(days.dom&&days.dom==='yes')tennis++;
+  document.getElementById('stat-runs').textContent=runs+'x';
+  document.getElementById('stat-gym').textContent=gym+'x';
+  document.getElementById('stat-tennis').textContent=tennis+'x';
+  document.getElementById('stat-pace').textContent=last.paceSec?s2p(last.paceSec)+' /km':'—';
+  document.getElementById('stat-tiros').textContent=last.tiros?last.tiros+' tiros':'—';
+  if(checkins.length>1){var prev=checkins[1];document.getElementById('stat-pace-prev').textContent='anterior: '+(prev.paceSec?s2p(prev.paceSec)+' /km':'—');}
+  var txt='';
+  if(last.paceSec){var diff=last.paceSec-330;if(diff>60)txt+='Pace de '+s2p(last.paceSec)+'/km — ainda '+diff+'s acima da meta. ';else if(diff>20)txt+='Pace de '+s2p(last.paceSec)+'/km — chegando perto! ';else txt+='Pace de '+s2p(last.paceSec)+'/km — dentro ou próximo da meta 🎯. ';}
+  if(last.tiros){if(last.tiros>=6&&last.paceOk==='yes')txt+=last.tiros+'×800m com pace mantido — pode adicionar 1 tiro na próxima semana.';else if(last.tiros>=6)txt+=last.tiros+'×800m feitos — foco em manter o pace nos últimos antes de adicionar mais.';else txt+=last.tiros+' tiros feitos — continue na mesma prescrição até completar os 6 com pace.';}
+  if(!txt)txt='Sem dados de corrida nesta semana. Preencha o check-in para análise.';
+  document.getElementById('insight-text').textContent=txt;
+}
+
+function updatePaceBar(){
+  var current=checkins.filter(function(c){return c.paceSec;}).sort(function(a,b){return b.weekStart.localeCompare(a.weekStart);})[0];
+  if(!current)return;
+  var pct=Math.round(Math.min(100,Math.max(0,(420-current.paceSec)/90*100)));
+  document.getElementById('pace-bar').style.width=pct+'%';
+  document.getElementById('pace-pct').textContent=pct+'%';
+}
+
+// HISTÓRICO
+function renderHist(){
+  var cont=document.getElementById('hist-rows');
+  if(!checkins.length){cont.innerHTML='<div style="color:var(--muted);font-size:.75rem;font-family:\'DM Mono\',monospace;padding:.85rem 0;">Nenhum check-in salvo ainda.</div>';return;}
+  cont.innerHTML='';
+  checkins.forEach(function(c,i){
+    var mon=new Date(c.weekStart+'T12:00:00'),sun=new Date(mon);sun.setDate(sun.getDate()+6);
+    var wk=fmtD(mon)+'–'+fmtD(sun);
+    var prev=checkins[i+1],tr='—',tc='tflat';
+    if(c.paceSec&&prev&&prev.paceSec){var d=prev.paceSec-c.paceSec;if(d>5){tr='↓ '+d+'s';tc='tup';}else if(d<-5){tr='↑ '+Math.abs(d)+'s';tc='tdown';}else tr='= estável';}
+    var total=0;Object.values(c.days||{}).forEach(function(v){if(v&&v!=='no')total++;});
+    var row=document.createElement('div');row.className='hrow';
+    row.innerHTML='<span style="font-family:\'DM Mono\',monospace;font-size:.7rem;color:var(--muted);">'+wk+'</span>'
+      +'<span style="font-weight:600;color:var(--run);">'+(c.paceSec?s2p(c.paceSec)+'/km':'—')+'</span>'
+      +'<span style="font-family:\'DM Mono\',monospace;">'+(c.tiros?c.tiros+'×800m':'—')+'</span>'
+      +'<span style="font-family:\'DM Mono\',monospace;">'+total+'/7</span>'
+      +'<span class="'+tc+'" style="font-family:\'DM Mono\',monospace;font-size:.7rem;">'+tr+'</span>';
+    cont.appendChild(row);
+  });
+}
+
+// EXPORT
+function exportData(){
+  var blob=new Blob([JSON.stringify({checkins:checkins,gymData:gymData},null,2)],{type:'application/json'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='treinos_mano_backup.json';a.click();
+}
+
+init();
+</script>
+</body>
+</html>
